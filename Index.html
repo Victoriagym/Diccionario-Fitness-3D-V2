@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Diccionario Fitness 3D</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #10152f, #173d65, #662d91);
+    color: white;
+    text-align: center;
+}
+
+header {
+    padding: 25px 10px;
+    background: #10152f;
+}
+
+header h1 {
+    color: #00f5d4;
+    font-size: 25px;
+}
+
+header p {
+    color: #ffffff;
+}
+
+.contenedor {
+    padding: 20px;
+}
+
+.logo {
+    font-size: 65px;
+    margin: 20px;
+}
+
+h2 {
+    color: #00f5d4;
+}
+
+.tarjetas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.tarjeta {
+    background: #ffffff;
+    color: #173d65;
+    padding: 20px 8px;
+    border-radius: 15px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.icono {
+    font-size: 35px;
+    display: block;
+    margin-bottom: 10px;
+}
+
+footer {
+    padding: 25px;
+    color: #00f5d4;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>DICCIONARIO FITNESS 3D</h1>
+    <p>Enciclopedia visual del entrenamiento</p>
+</header>
+
+<div class="contenedor">
+
+    <div class="logo">💪</div>
+
+    <h2>¡Bienvenido!</h2>
+
+    <p>
+    Aprende sobre ejercicios, músculos,
+    máquinas y entrenamiento físico.
+    </p>
+
+    <div class="tarjetas">
+
+        <div class="tarjeta" onclick="abrirEjercicios()">
+            <span class="icono">🏋️</span>
+            Ejercicios
+        </div>
+
+        <div class="tarjeta" onclick="abrirEjercicios()">
+            <span class="icono">💪</span>
+            Anatomía muscular
+        </div>
+
+        <div class="tarjeta">
+            <span class="icono">⚙️</span>
+            Máquinas
+        </div>
+
+        <div class="tarjeta">
+            <span class="icono">📚</span>
+            Técnicas
+        </div>
+
+        <div class="tarjeta">
+            <span class="icono">🥗</span>
+            Nutrición
+        </div>
+
+        <div class="tarjeta">
+            <span class="icono">🎓</span>
+            Educación física
+        </div>
+
+    </div>
+<section id="pantallaEjercicios" style="display:none; padding:20px;">
+
+    <h2>CATÁLOGO DE EJERCICIOS</h2>
+
+    <p>Selecciona el grupo muscular que deseas entrenar.</p>
+
+    <div class="tarjetas">
+
+        <div class="tarjeta" onclick="abrirPecho()">💪 Pecho</div>
+        <div class="tarjeta">🏋️ Espalda</div>
+        <div class="tarjeta">🔥 Hombros</div>
+        <div class="tarjeta">🦾 Brazos</div>
+        <div class="tarjeta">🦵 Piernas</div>
+        <div class="tarjeta">🍑 Glúteos</div>
+
+    </div>
+
+</section>
+  <section id="pantallaPecho" style="display:none; padding:20px;">
+
+    <h2>ENTRENAMIENTO DE PECHO</h2>
+
+    <h3>1. PRESSES CON BARRA Y MANCUERNAS</h3>
+
+<div class="tarjetas">
+    <div class="tarjeta">Press de banca plano con barra</div>
+    <div class="tarjeta">Press de banca con mancuernas</div>
+    <div class="tarjeta">Press inclinado con barra</div>
+    <div class="tarjeta">Press inclinado con mancuernas</div>
+    <div class="tarjeta">Press declinado con barra</div>
+    <div class="tarjeta">Press declinado con mancuernas</div>
+    <div class="tarjeta">Press con mancuernas en el suelo</div>
+    <div class="tarjeta">Press con agarre cerrado</div>
+</div>
+
+<h3>2. APERTURAS</h3>
+
+<div class="tarjetas">
+    <div class="tarjeta">Aperturas planas con mancuernas</div>
+    <div class="tarjeta">Aperturas inclinadas</div>
+    <div class="tarjeta">Aperturas declinadas</div>
+    <div class="tarjeta">Aperturas en el suelo</div>
+    <div class="tarjeta">Aperturas con poleas</div>
+    <div class="tarjeta">Aperturas unilaterales</div>
+</div>
+
+<h3>3. MÁQUINAS Y POLEAS</h3>
+
+<div class="tarjetas">
+    <div class="tarjeta">Press de pecho en máquina</div>
+    <div class="tarjeta">Press inclinado en máquina</div>
+    <div class="tarjeta">Contractora de pecho (Pec Deck)</div>
+    <div class="tarjeta">Cruce de poleas alto</div>
+    <div class="tarjeta">Cruce de poleas bajo</div>
+    <div class="tarjeta">Cruce de poleas medio</div>
+    <div class="tarjeta">Press de pecho unilateral</div>
+    <div class="tarjeta">Press convergente en máquina</div>
+</div>
+
+<h3>4. PESO CORPORAL</h3>
+
+<div class="tarjetas">
+    <div class="tarjeta">Flexiones tradicionales</div>
+    <div class="tarjeta">Flexiones inclinadas</div>
+    <div class="tarjeta">Flexiones declinadas</div>
+    <div class="tarjeta">Flexiones con agarre amplio</div>
+    <div class="tarjeta">Flexiones con rodillas apoyadas</div>
+    <div class="tarjeta">Fondos en paralelas</div>
+</div>
+
+      
+    
+        
+        
+        
+
+</section>
+</div>
+<script>
+function abrirEjercicios() {
+    document.getElementById("pantallaEjercicios").style.display = "block";
+}
+  
+
+function abrirPecho() {
+    document.getElementById("pantallaEjercicios").style.display = "none";
+    document.getElementById("pantallaPecho").style.display = "block";
+}
+</script>
+<footer>
+    DICCIONARIO FITNESS 3D © 2026
+</footer>
+
+</body>
+</html>
