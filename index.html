@@ -1,219 +1,995 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Diccionario Fitness 3D</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14202B">
+<title>Diccionario de ejercicios</title>
 <style>
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: linear-gradient(135deg, #10152f, #173d65, #662d91);
-    color: white;
-    text-align: center;
-}
+  :root {
+    --bg: #ECEEF0;
+    --surface: #FFFFFF;
+    --ink: #14202B;
+    --muted: #5A6772;
+    --line: #D5DADF;
+    --ink-inverse: #FFFFFF;
+    --focus: #1F5FA8;
+    --iron: #8A97A3;
+    --bench: #C3CCD4;
 
-header {
-    padding: 25px 10px;
-    background: #10152f;
-}
+    --pecho: #C8312B;
+    --espalda: #1F5FA8;
+    --hombros: #E3B422;
+    --biceps: #2E8B57;
+    --triceps: #6B4FA0;
+    --piernas: #D9731F;
+    --gluteos: #D6457F;
+    --core: #1E9AA0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0F171E;
+      --surface: #1A2530;
+      --ink: #EAF0F4;
+      --muted: #9AA9B5;
+      --line: #2B3946;
+      --ink-inverse: #0F171E;
+      --focus: #7FB2F0;
+      --iron: #9AA9B5;
+      --bench: #33414E;
+    }
+  }
 
-header h1 {
-    color: #00f5d4;
-    font-size: 25px;
-}
-
-header p {
-    color: #ffffff;
-}
-
-.contenedor {
-    padding: 20px;
-}
-
-.logo {
-    font-size: 65px;
-    margin: 20px;
-}
-
-h2 {
-    color: #00f5d4;
-}
-
-.tarjetas {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-    margin-top: 30px;
-}
-
-.tarjeta {
-    background: #ffffff;
-    color: #173d65;
-    padding: 20px 8px;
-    border-radius: 15px;
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     font-size: 16px;
-    font-weight: bold;
-}
+    line-height: 1.45;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  body.locked { overflow: hidden; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-.icono {
-    font-size: 35px;
-    display: block;
-    margin-bottom: 10px;
-}
+  .condensed {
+    font-family: "Arial Narrow", "Roboto Condensed", "Helvetica Neue", Arial, sans-serif;
+    font-stretch: condensed;
+    letter-spacing: -0.01em;
+  }
 
-footer {
-    padding: 25px;
-    color: #00f5d4;
-}
+  /* Cabecera fija */
+  header {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--bg);
+    padding: calc(14px + env(safe-area-inset-top)) 16px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  h1 { margin: 0; font-size: 34px; line-height: 1; font-weight: 800; }
+  #count { color: var(--muted); font-size: 14px; white-space: nowrap; }
+
+  .search {
+    margin-top: 12px; width: 100%;
+    font-size: 16px; /* evita el zoom automático en iPhone */
+    padding: 12px 14px;
+    border: 1.5px solid var(--line); border-radius: 12px;
+    background: var(--surface); color: var(--ink);
+  }
+  .search::placeholder { color: var(--muted); }
+
+  .chips {
+    display: flex; gap: 8px; overflow-x: auto;
+    margin: 10px -16px 0; padding: 2px 16px 4px;
+    scrollbar-width: none;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 8px 13px;
+    border: 1.5px solid var(--line); border-radius: 999px;
+    background: var(--surface); cursor: pointer;
+    font-size: 14px; font-weight: 600;
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--ink); color: var(--ink-inverse); border-color: var(--ink);
+  }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--c); flex: none; }
+  .chips.equip .chip { font-weight: 500; }
+
+  /* Lista */
+  main { padding: 8px 12px 40px; }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .row {
+    width: 100%;
+    display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 12px;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--line); border-radius: 14px;
+    padding: 10px 12px; margin-top: 8px;
+    cursor: pointer; min-height: 64px;
+  }
+  .row:active { transform: scale(0.99); }
+  .row-name { font-weight: 700; font-size: 16px; line-height: 1.2; }
+  .row-sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .level { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  /* Disco de pesa: cada grupo muscular tiene su color */
+  .plate {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: radial-gradient(circle at center, var(--surface) 0 13%, var(--c) 14% 100%);
+    box-shadow: inset 0 0 0 5px rgba(0,0,0,.14), inset 0 0 0 6px rgba(255,255,255,.18);
+    flex: none;
+  }
+  .plate.big { width: 72px; height: 72px; box-shadow: inset 0 0 0 8px rgba(0,0,0,.14), inset 0 0 0 9px rgba(255,255,255,.18); }
+
+  .empty { text-align: center; padding: 48px 20px; color: var(--muted); }
+  .empty p { margin: 0 0 14px; }
+  .btn {
+    border: 1.5px solid var(--ink); background: var(--ink); color: var(--ink-inverse);
+    padding: 11px 18px; border-radius: 12px; font-weight: 700; cursor: pointer;
+  }
+
+  /* Hoja de detalle */
+  .scrim {
+    position: fixed; inset: 0; z-index: 10;
+    background: rgba(8, 14, 20, .55);
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .scrim.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 11;
+    max-height: 90vh; max-height: 90dvh; overflow-y: auto;
+    background: var(--bg);
+    border-radius: 22px 22px 0 0;
+    padding: 18px 18px calc(28px + env(safe-area-inset-bottom));
+    transform: translateY(105%); transition: transform .25s ease;
+    max-width: 640px; margin: 0 auto;
+  }
+  .sheet.open { transform: translateY(0); }
+  .sheet-head { display: grid; grid-template-columns: 72px 1fr auto; gap: 14px; align-items: center; }
+  .sheet h2 { margin: 0; font-size: 28px; line-height: 1.05; font-weight: 800; }
+  .close {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 1.5px solid var(--line); background: var(--surface);
+    font-size: 22px; line-height: 1; cursor: pointer; align-self: start;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 4px; }
+  .tag {
+    font-size: 13px; font-weight: 600;
+    padding: 5px 11px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--line);
+  }
+  .sheet h3 { font-size: 18px; margin: 22px 0 8px; font-weight: 800; }
+  .sheet p { margin: 0; }
+  .muscles { color: var(--muted); font-size: 15px; }
+  .muscles strong { color: var(--ink); }
+  ol.steps { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  ol.steps li {
+    counter-increment: s;
+    display: grid; grid-template-columns: 30px 1fr; gap: 10px;
+    padding: 9px 0; border-top: 1px solid var(--line);
+  }
+  ol.steps li:first-child { border-top: 0; }
+  ol.steps li::before {
+    content: counter(s);
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--c); color: #fff;
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 800; margin-top: 1px;
+  }
+  .note {
+    border-left: 5px solid var(--c);
+    background: var(--surface);
+    padding: 11px 14px; border-radius: 0 12px 12px 0;
+  }
+
+
+  /* Favoritos */
+  .list li { position: relative; }
+  .list .row { padding-right: 58px; }
+  .star {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    width: 44px; height: 44px; border: 0; border-radius: 50%;
+    background: transparent; color: var(--muted);
+    font-size: 24px; line-height: 1; cursor: pointer;
+  }
+  .star.on { color: #E3B422; }
+  .fav-tag { cursor: pointer; font-family: inherit; color: var(--ink); }
+  .fav-tag[aria-pressed="true"] { background: #E3B422; border-color: #E3B422; color: #14202B; }
+
+  /* Dibujo animado */
+  .anim {
+    margin: 14px 0 0; padding: 8px 8px 4px;
+    border-radius: 18px; cursor: pointer;
+    background: var(--surface);
+    background: color-mix(in srgb, var(--c) 16%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--c) 30%, var(--line));
+  }
+  .anim svg { max-height: 240px; }
+  .anim-cap { margin: 6px 4px 0 !important; font-size: 13px; color: var(--muted); text-align: center; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scrim, .sheet { transition: none; }
+    .row:active { transform: none; }
+  }
 </style>
 </head>
-
 <body>
 
 <header>
-    <h1>DICCIONARIO FITNESS 3D</h1>
-    <p>Enciclopedia visual del entrenamiento</p>
+  <div class="title-row">
+    <h1 class="condensed">Ejercicios</h1>
+    <span id="count" aria-live="polite"></span>
+  </div>
+  <input id="q" class="search" type="search" inputmode="search" autocomplete="off"
+         placeholder="Buscar ejercicio o músculo" aria-label="Buscar ejercicio o músculo">
+  <div id="chipsGroup" class="chips" role="group" aria-label="Filtrar por músculo"></div>
+  <div id="chipsEquip" class="chips equip" role="group" aria-label="Filtrar por equipo"></div>
 </header>
 
-<div class="contenedor">
+<main>
+  <ul id="list" class="list"></ul>
+  <div id="empty" class="empty" hidden>
+    <p id="emptyMsg">No hay ejercicios con esos filtros.</p>
+    <button class="btn" id="reset">Quitar filtros</button>
+  </div>
+</main>
 
-    <div class="logo">💪</div>
+<div id="scrim" class="scrim"></div>
+<section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true"></section>
 
-    <h2>¡Bienvenido!</h2>
-
-    <p>
-    Aprende sobre ejercicios, músculos,
-    máquinas y entrenamiento físico.
-    </p>
-
-    <div class="tarjetas">
-
-        <div class="tarjeta" onclick="abrirEjercicios()">
-            <span class="icono">🏋️</span>
-            Ejercicios
-        </div>
-
-        <div class="tarjeta" onclick="abrirEjercicios()">
-            <span class="icono">💪</span>
-            Anatomía muscular
-        </div>
-
-        <div class="tarjeta">
-            <span class="icono">⚙️</span>
-            Máquinas
-        </div>
-
-        <div class="tarjeta">
-            <span class="icono">📚</span>
-            Técnicas
-        </div>
-
-        <div class="tarjeta">
-            <span class="icono">🥗</span>
-            Nutrición
-        </div>
-
-        <div class="tarjeta">
-            <span class="icono">🎓</span>
-            Educación física
-        </div>
-
-    </div>
-<section id="pantallaEjercicios" style="display:none; padding:20px;">
-
-    <h2>CATÁLOGO DE EJERCICIOS</h2>
-
-    <p>Selecciona el grupo muscular que deseas entrenar.</p>
-
-    <div class="tarjetas">
-
-        <div class="tarjeta" onclick="abrirPecho()">💪 Pecho</div>
-        <div class="tarjeta">🏋️ Espalda</div>
-        <div class="tarjeta">🔥 Hombros</div>
-        <div class="tarjeta">🦾 Brazos</div>
-        <div class="tarjeta">🦵 Piernas</div>
-        <div class="tarjeta">🍑 Glúteos</div>
-
-    </div>
-
-</section>
-  <section id="pantallaPecho" style="display:none; padding:20px;">
-
-    <h2>ENTRENAMIENTO DE PECHO</h2>
-
-    <h3>1. PRESSES CON BARRA Y MANCUERNAS</h3>
-
-<div class="tarjetas">
-    <div class="tarjeta">Press de banca plano con barra</div>
-    <div class="tarjeta">Press de banca con mancuernas</div>
-    <div class="tarjeta">Press inclinado con barra</div>
-    <div class="tarjeta">Press inclinado con mancuernas</div>
-    <div class="tarjeta">Press declinado con barra</div>
-    <div class="tarjeta">Press declinado con mancuernas</div>
-    <div class="tarjeta">Press con mancuernas en el suelo</div>
-    <div class="tarjeta">Press con agarre cerrado</div>
-</div>
-
-<h3>2. APERTURAS</h3>
-
-<div class="tarjetas">
-    <div class="tarjeta">Aperturas planas con mancuernas</div>
-    <div class="tarjeta">Aperturas inclinadas</div>
-    <div class="tarjeta">Aperturas declinadas</div>
-    <div class="tarjeta">Aperturas en el suelo</div>
-    <div class="tarjeta">Aperturas con poleas</div>
-    <div class="tarjeta">Aperturas unilaterales</div>
-</div>
-
-<h3>3. MÁQUINAS Y POLEAS</h3>
-
-<div class="tarjetas">
-    <div class="tarjeta">Press de pecho en máquina</div>
-    <div class="tarjeta">Press inclinado en máquina</div>
-    <div class="tarjeta">Contractora de pecho (Pec Deck)</div>
-    <div class="tarjeta">Cruce de poleas alto</div>
-    <div class="tarjeta">Cruce de poleas bajo</div>
-    <div class="tarjeta">Cruce de poleas medio</div>
-    <div class="tarjeta">Press de pecho unilateral</div>
-    <div class="tarjeta">Press convergente en máquina</div>
-</div>
-
-<h3>4. PESO CORPORAL</h3>
-
-<div class="tarjetas">
-    <div class="tarjeta">Flexiones tradicionales</div>
-    <div class="tarjeta">Flexiones inclinadas</div>
-    <div class="tarjeta">Flexiones declinadas</div>
-    <div class="tarjeta">Flexiones con agarre amplio</div>
-    <div class="tarjeta">Flexiones con rodillas apoyadas</div>
-    <div class="tarjeta">Fondos en paralelas</div>
-</div>
-
-      
-    
-        
-        
-        
-
-</section>
-</div>
 <script>
-function abrirEjercicios() {
-    document.getElementById("pantallaEjercicios").style.display = "block";
-}
-  
+/* ===== Motor de dibujos animados de ejercicios ===== */
+(function (root) {
+  const L = { torso: 40, ua: 28, fa: 26, th: 34, sh: 34 };
+  const rad = d => d * Math.PI / 180;
+  const dir = a => [Math.cos(rad(a)), Math.sin(rad(a))];
+  const f1 = n => Math.round(n * 10) / 10;
 
-function abrirPecho() {
-    document.getElementById("pantallaEjercicios").style.display = "none";
-    document.getElementById("pantallaPecho").style.display = "block";
+  // Dos huesos (brazo o pierna): devuelve codo/rodilla y la mano/pie alcanzado
+  function ik(r, t, l1, l2, sign) {
+    const dx = t[0] - r[0], dy = t[1] - r[1];
+    const len = Math.hypot(dx, dy) || 0.001;
+    const ux = dx / len, uy = dy / len;
+    const d = Math.min(len, l1 + l2 - 0.01);
+    const a = (d * d + l1 * l1 - l2 * l2) / (2 * d);
+    const h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+    return {
+      mid: [r[0] + ux * a + sign * (-uy) * h, r[1] + uy * a + sign * ux * h],
+      end: [r[0] + ux * d, r[1] + uy * d]
+    };
+  }
+
+  const ln = (a, b, col, w) =>
+    '<line x1="' + f1(a[0]) + '" y1="' + f1(a[1]) + '" x2="' + f1(b[0]) + '" y2="' + f1(b[1]) +
+    '" style="stroke:' + col + ';stroke-width:' + w + ';stroke-linecap:round"/>';
+  const rect = (x, y, w, h, col, r) =>
+    '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r || 3) + '" style="fill:' + col + '"/>';
+  const circ = (c, r, fill, extra) =>
+    '<circle cx="' + f1(c[0]) + '" cy="' + f1(c[1]) + '" r="' + r + '" style="fill:' + fill + ';' + (extra || '') + '"/>';
+
+  // ---------- Patrones de movimiento ----------
+  // Ángulos: 0 = derecha, 90 = abajo, -90 = arriba. hr = mano relativa al hombro, hh = relativa a la cadera.
+  const P = {};
+
+  P.curl = { prop: 'bar', hl: ['arm'],
+    A: { hip: [110, 82], t: -90, foot: [110, 150], hr: [4, 52] },
+    B: { hip: [110, 82], t: -90, foot: [110, 150], hr: [22, -4] } };
+
+  P.bench = { prop: 'bar', hl: ['torso', 'arm'],
+    A: { hip: [150, 106], t: 180, foot: [184, 150], hr: [8, -54] },
+    B: { hip: [150, 106], t: 180, foot: [184, 150], hr: [26, -10] },
+    scene: (s, C) => rect(72, 112, 108, 10, C.bench, 4) + rect(82, 122, 7, 28, C.bench, 2) + rect(162, 122, 7, 28, C.bench, 2) };
+
+  P.skull = { prop: 'bar', hl: ['arm'],
+    A: { hip: [150, 106], t: 180, foot: [184, 150], hr: [8, -54] },
+    B: { hip: [150, 106], t: 180, foot: [184, 150], hr: [-18, -20] },
+    scene: (s, C) => rect(72, 112, 108, 10, C.bench, 4) + rect(82, 122, 7, 28, C.bench, 2) + rect(162, 122, 7, 28, C.bench, 2) };
+
+  P.incline = { prop: 'db', hl: ['torso', 'arm'],
+    A: { hip: [138, 104], t: -150, foot: [162, 150], hr: [6, -54] },
+    B: { hip: [138, 104], t: -150, foot: [162, 150], hr: [12, -16] },
+    scene: (s, C) => ln([134, 113], [98, 92], C.bench, 9) + ln([118, 114], [152, 114], C.bench, 8) +
+      ln([128, 118], [128, 150], C.bench, 6) + ln([104, 100], [104, 150], C.bench, 6) };
+
+  P.pushup = { prop: 'none', hl: ['torso', 'arm'], toe: 'down',
+    A: { hip: [92.2, 114.6], t: -27.6, foot: [32, 146], hand: [132, 150] },
+    B: { hip: [98.3, 131], t: -12.8, foot: [32, 146], hand: [132, 150] } };
+
+  P.pulldown = { prop: 'grip', hl: ['torso', 'arm'],
+    A: { hip: [110, 116], t: -100, foot: [144, 150], hr: [12, -52] },
+    B: { hip: [110, 116], t: -100, foot: [144, 150], hr: [16, 10] },
+    scene: (s, C) => rect(88, 124, 46, 8, C.bench, 3) + rect(116, 132, 8, 18, C.bench, 2) +
+      ln(s.hand, [116, -32], C.cable, 2) + circ([116, -32], 4, C.cable) };
+
+  P.pullup = { prop: 'none', hl: ['torso', 'arm'], nofloor: true,
+    A: { hip: [110, 94], t: -90, foot: [84, 128], hand: [118, 0] },
+    B: { hip: [110, 43], t: -90, foot: [84, 77], hand: [118, 0] },
+    scene: (s, C) => ln([62, -34], [62, 0], C.bench, 6) + ln([178, -34], [178, 0], C.bench, 6) + ln([62, 0], [178, 0], C.iron, 5) };
+
+  P.row = { prop: 'bar', hl: ['torso', 'arm'],
+    A: { hip: [91, 97], t: -25, foot: [110, 150], hr: [0, 52] },
+    B: { hip: [91, 97], t: -25, foot: [110, 150], hr: [-30, 33] } };
+
+  P.seatedrow = { prop: 'grip', hl: ['torso', 'arm'],
+    A: { hip: [90, 145], t: -90, foot: [156, 146], hr: [54, 6] },
+    B: { hip: [90, 145], t: -90, foot: [156, 146], hr: [14, 28] },
+    scene: (s, C) => ln([170, 116], [170, 150], C.bench, 6) + ln([226, 100], [226, 150], C.bench, 8) + ln(s.hand, [226, 136], C.cable, 2) };
+
+  P.deadlift = { prop: 'bar', hl: ['torso', 'leg'],
+    A: { hip: [88.6, 100], t: -35, foot: [110, 150], hr: [0, 52] },
+    B: { hip: [110, 82], t: -90, foot: [110, 150], hr: [2, 52] } };
+
+  P.ohp = { prop: 'db', hl: ['arm'],
+    A: { hip: [110, 82], t: -90, foot: [110, 150], hr: [8, -8] },
+    B: { hip: [110, 82], t: -90, foot: [110, 150], hr: [2, -56] } };
+
+  P.facepull = { prop: 'grip', hl: ['arm', 'torso'], eb: -1,
+    A: { hip: [110, 82], t: -90, foot: [110, 150], hr: [53, -3] },
+    B: { hip: [110, 82], t: -90, foot: [110, 150], hr: [14, -12] },
+    scene: (s, C) => ln([228, 8], [228, 150], C.bench, 8) + ln(s.hand, [224, 34], C.cable, 2) };
+
+  P.squat = { prop: 'bar', hl: ['leg'],
+    A: { hip: [110, 82], t: -90, foot: [110, 150], hr: [10, -2] },
+    B: { hip: [88, 124], t: -60, foot: [110, 150], hr: [10, -2] } };
+
+  P.legpress = { prop: 'none', hl: ['leg'],
+    A: { hip: [110, 118], t: -145, foot: [140, 102], hr: [30, 24] },
+    B: { hip: [110, 118], t: -145, foot: [172, 88], hr: [30, 24] },
+    scene: (s, C) => {
+      const ux = s.foot[0] - s.hip[0], uy = s.foot[1] - s.hip[1], l = Math.hypot(ux, uy) || 1;
+      const c = [s.foot[0] + ux / l * 8, s.foot[1] + uy / l * 8], p = [-uy / l, ux / l];
+      return ln([c[0] - p[0] * 24, c[1] - p[1] * 24], [c[0] + p[0] * 24, c[1] + p[1] * 24], C.bench, 7) +
+        ln([105, 126], [72, 103], C.bench, 8) + ln([100, 127], [134, 127], C.bench, 8) +
+        ln([96, 132], [96, 150], C.bench, 5) + ln([128, 132], [128, 150], C.bench, 5);
+    } };
+
+  P.lunge = { prop: 'db', hl: ['leg', 'leg2'],
+    A: { hip: [112, 92], t: -90, foot: [148, 150], foot2: [72, 148], hr: [0, 52] },
+    B: { hip: [112, 104], t: -90, foot: [148, 150], foot2: [72, 148], hr: [0, 52] } };
+
+  P.legcurl = { prop: 'none', hl: ['leg'], kb: 1,
+    A: { hip: [120, 112], t: 180, foot: [186, 112], hr: [14, -4] },
+    B: { hip: [120, 112], t: 180, foot: [150, 78], hr: [14, -4] },
+    scene: (s, C) => rect(58, 119, 138, 10, C.bench, 4) + rect(70, 129, 7, 21, C.bench, 2) + rect(176, 129, 7, 21, C.bench, 2) };
+
+  P.legext = { prop: 'none', hl: ['leg'],
+    A: { hip: [100, 116], t: -95, foot: [136, 148], hr: [14, 26] },
+    B: { hip: [100, 116], t: -95, foot: [166, 118], hr: [14, 26] },
+    scene: (s, C) => rect(78, 124, 58, 8, C.bench, 3) + rect(104, 132, 8, 18, C.bench, 2) + ln([82, 120], [90, 66], C.bench, 8) };
+
+  P.calf = { prop: 'none', hl: ['leg'], toe: 'floor',
+    A: { hip: [110, 82], t: -90, foot: [110, 150], hr: [2, 52] },
+    B: { hip: [110, 74], t: -90, foot: [110, 142], hr: [2, 52] },
+    scene: (s, C) => rect(94, 150, 54, 10, C.bench, 3) };
+
+  P.hipthrust = { prop: 'bar', hl: ['leg'], hipdot: true,
+    A: { hip: [128, 138], t: 225, foot: [160, 150], hh: [0, -10] },
+    B: { hip: [140, 110], t: 180, foot: [160, 150], hh: [0, -10] },
+    scene: (s, C) => rect(52, 116, 56, 10, C.bench, 4) + rect(58, 126, 7, 24, C.bench, 2) + rect(96, 126, 7, 24, C.bench, 2) };
+
+  P.kickback = { prop: 'none', hl: ['leg2'], hipdot: true,
+    A: { hip: [110, 84], t: -70, foot: [110, 150], foot2: [98, 148], hr: [28, 10] },
+    B: { hip: [110, 84], t: -70, foot: [110, 150], foot2: [58, 122], hr: [28, 10] },
+    scene: (s, C) => ln([160, 34], [160, 150], C.bench, 8) + ln(s.foot2, [162, 146], C.cable, 2) };
+
+  P.plank = { prop: 'none', hl: ['torso'], toe: 'down',
+    A: { hip: [96.6, 124.5], t: -18.4, foot: [32, 146], hand: [162, 144] },
+    B: { hip: [96.6, 121], t: -19.5, foot: [32, 146], hand: [162, 144] } };
+
+  P.crunch = { prop: 'none', hl: ['torso'],
+    A: { hip: [150, 142], t: 180, foot: [184, 148], hr: [-8, -8] },
+    B: { hip: [150, 142], t: 210, foot: [184, 148], hr: [-8, -8] } };
+
+  P.bridge = { prop: 'none', hl: ['leg'], hipdot: true,
+    A: { hip: [130, 144], t: 180, foot: [162, 150], hr: [48, 2] },
+    B: { hip: [126, 127], t: 155, foot: [162, 150], hr: [48, 2] } };
+
+  P.lyingleg = { prop: 'none', hl: ['torso', 'leg'],
+    A: { hip: [110, 144], t: 180, foot: [177.9, 144], hr: [48, 2] },
+    B: { hip: [110, 144], t: 180, foot: [110, 76.2], hr: [48, 2] } };
+
+  P.legraise = { prop: 'none', hl: ['torso', 'leg'], nofloor: true,
+    A: { hip: [110, 94], t: -90, foot: [110, 162], hand: [118, 0] },
+    B: { hip: [110, 94], t: -90, foot: [176, 94], hand: [118, 0] },
+    scene: (s, C) => ln([62, -34], [62, 0], C.bench, 6) + ln([178, -34], [178, 0], C.bench, 6) + ln([62, 0], [178, 0], C.iron, 5) };
+
+  P.dips = { prop: 'none', hl: ['arm'],
+    A: { hip: [80, 92], t: -90, foot: [122, 150], hand: [72, 106] },
+    B: { hip: [80, 116], t: -90, foot: [122, 150], hand: [72, 106] },
+    scene: (s, C) => rect(14, 108, 64, 10, C.bench, 4) + rect(20, 118, 7, 32, C.bench, 2) + rect(64, 118, 7, 32, C.bench, 2) };
+
+  P.pushdown = { prop: 'grip', hl: ['arm'],
+    A: { hip: [110, 82], t: -90, foot: [110, 150], hr: [20, 18] },
+    B: { hip: [110, 82], t: -90, foot: [110, 150], hr: [2, 56] },
+    scene: (s, C) => ln([158, -34], [158, 150], C.bench, 8) + ln(s.hand, [152, -30], C.cable, 2) };
+
+  // Vista de frente
+  P.lateral = { view: 'front', prop: 'db', hl: ['arm'], A: { phi: 6 }, B: { phi: 85 } };
+  P.fly = { view: 'front', prop: 'db', hl: ['arm'], A: { phi: 78 }, B: { phi: 22 } };
+  P.cablefly = { view: 'front', prop: 'grip', hl: ['arm'], cables: true, A: { phi: 76 }, B: { phi: 18 } };
+
+  // ---------- Dibujo ----------
+  function mix(A, B, k) {
+    const o = {};
+    for (const key in A) {
+      const a = A[key], b = B[key];
+      o[key] = Array.isArray(a) ? a.map((v, i) => v + (b[i] - v) * k) : a + (b - a) * k;
+    }
+    return o;
+  }
+
+  function solve(p, pat) {
+    const hip = p.hip, c = dir(p.t);
+    const sh = [hip[0] + L.torso * c[0], hip[1] + L.torso * c[1]];
+    const head = [sh[0] + 14 * c[0], sh[1] + 14 * c[1]];
+    const ht = p.hand ? p.hand : p.hr ? [sh[0] + p.hr[0], sh[1] + p.hr[1]] : [hip[0] + p.hh[0], hip[1] + p.hh[1]];
+    const arm = ik(sh, ht, L.ua, L.fa, pat.eb === undefined ? 1 : pat.eb);
+    const kb = pat.kb === undefined ? -1 : pat.kb;
+    const leg = ik(hip, p.foot, L.th, L.sh, kb);
+    const o = { hip, sh, head, elbow: arm.mid, hand: arm.end, knee: leg.mid, foot: leg.end };
+    if (p.foot2) { const l2 = ik(hip, p.foot2, L.th, L.sh, kb); o.knee2 = l2.mid; o.foot2 = l2.end; }
+    return o;
+  }
+
+  const poly = (pts, col, w) =>
+    '<polyline points="' + pts.map(q => f1(q[0]) + ',' + f1(q[1])).join(' ') +
+    '" style="fill:none;stroke:' + col + ';stroke-width:' + w + ';stroke-linecap:round;stroke-linejoin:round"/>';
+
+  function drawProp(kind, at, C) {
+    if (kind === 'bar') return circ(at, 10, C.iron) + circ(at, 3, C.bg);
+    if (kind === 'db') return circ(at, 6.5, C.iron) + circ(at, 2, C.bg);
+    if (kind === 'grip') return circ(at, 4.5, C.iron);
+    return '';
+  }
+
+  function wrap(inner) {
+    return '<svg viewBox="0 -34 240 204" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block">' + inner + '</svg>';
+  }
+
+  function drawSide(pat, s, C, prop) {
+    const hl = pat.hl, col = part => (hl.indexOf(part) >= 0 ? C.hl : C.ink);
+    let out = pat.nofloor ? '' : ln([10, 150], [230, 150], C.line, 3);
+    if (pat.scene) out += pat.scene(s, C);
+    const toe = (foot) => {
+      if (pat.toe === 'floor') return [foot[0] + 14, 150];
+      if (pat.toe === 'down') return [foot[0] - 5, foot[1] + 4];
+      return [foot[0] + 12, foot[1]];
+    };
+    if (s.foot2) {
+      out += poly([s.hip, s.knee2, s.foot2], col('leg2'), 9) + ln(s.foot2, toe(s.foot2), col('leg2'), 6);
+    }
+    out += poly([s.hip, s.knee, s.foot], col('leg'), 9) + ln(s.foot, toe(s.foot), col('leg'), 6);
+    out += ln(s.hip, s.sh, col('torso'), 10);
+    if (pat.hipdot) out += circ(s.hip, 9, C.hl, 'opacity:.9');
+    out += poly([s.sh, s.elbow, s.hand], col('arm'), 8);
+    out += circ(s.head, 11, C.ink);
+    out += drawProp(prop || pat.prop, s.hand, C);
+    return out;
+  }
+
+  function drawFront(pat, k, C, prop) {
+    const phi = pat.A.phi + (pat.B.phi - pat.A.phi) * k;
+    const hl = pat.hl.indexOf('arm') >= 0 ? C.hl : C.ink;
+    let out = ln([10, 150], [230, 150], C.line, 3);
+    const hip = [120, 82];
+    out += ln([114, 82], [108, 150], C.ink, 9) + ln([126, 82], [132, 150], C.ink, 9);
+    out += ln([120, 82], [120, 44], C.ink, 11) + ln([106, 44], [134, 44], C.ink, 10);
+    const hands = [];
+    [-1, 1].forEach(sg => {
+      const sh = [120 + sg * 14, 44];
+      const a = rad(phi), b = rad(phi * 0.93 + 2);
+      const el = [sh[0] + sg * Math.sin(a) * L.ua, sh[1] + Math.cos(a) * L.ua];
+      const hd = [el[0] + sg * Math.sin(b) * L.fa, el[1] + Math.cos(b) * L.fa];
+      hands.push(hd);
+      out += poly([sh, el, hd], hl, 8);
+    });
+    if (pat.cables) out += ln(hands[0], [20, -30], C.cable, 2) + ln(hands[1], [220, -30], C.cable, 2);
+    out += circ([120, 27], 11, C.ink);
+    hands.forEach(h => { out += drawProp(prop || pat.prop, h, C); });
+    return out;
+  }
+
+  function render(name, k, C, prop) {
+    const pat = P[name];
+    if (!pat) return '';
+    if (pat.view === 'front') return wrap(drawFront(pat, k, C, prop));
+    const s = solve(mix(pat.A, pat.B, k), pat);
+    return wrap(drawSide(pat, s, C, prop));
+  }
+
+  function ease(ph) {
+    let k;
+    if (ph < 0.15) k = 0;
+    else if (ph < 0.5) k = (ph - 0.15) / 0.35;
+    else if (ph < 0.65) k = 1;
+    else k = 1 - (ph - 0.65) / 0.35;
+    return k * k * (3 - 2 * k);
+  }
+
+  root.ExAnim = { render: render, ease: ease, patterns: Object.keys(P), P: P };
+  if (typeof module !== 'undefined') module.exports = root.ExAnim;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+const GROUPS = {
+  "Pecho": "var(--pecho)",
+  "Espalda": "var(--espalda)",
+  "Hombros": "var(--hombros)",
+  "Bíceps": "var(--biceps)",
+  "Tríceps": "var(--triceps)",
+  "Piernas": "var(--piernas)",
+  "Glúteos": "var(--gluteos)",
+  "Core": "var(--core)"
+};
+const EQUIPS = ["Peso corporal", "Mancuernas", "Barra", "Polea", "Máquina"];
+
+// n: nombre, g: grupo, m: músculo principal, s: también trabaja, e: equipo, l: nivel,
+// p: pasos, t: consejo, x: error común
+const EJERCICIOS = [
+  { n:"Press de banca con barra", g:"Pecho", m:"Pectoral mayor", s:"Tríceps, hombros (parte frontal)", e:"Barra", l:"Intermedio",
+    p:["Acuéstate en el banco con los pies firmes en el suelo y los ojos justo debajo de la barra.","Agarra la barra un poco más ancho que los hombros y sácala del soporte.","Baja la barra con control hasta rozar la parte media del pecho.","Empuja hacia arriba hasta estirar los brazos."],
+    t:"Mantén los omóplatos juntos y pegados al banco durante todo el movimiento.",
+    x:"Rebotar la barra en el pecho o despegar los glúteos del banco." },
+  { n:"Press inclinado con mancuernas", g:"Pecho", m:"Pectoral superior", s:"Hombros (parte frontal), tríceps", e:"Mancuernas", l:"Intermedio",
+    p:["Ajusta el banco a una inclinación suave (unos 30 grados).","Sostén una mancuerna en cada mano a la altura del pecho, con las palmas hacia adelante.","Empuja hacia arriba juntando ligeramente las mancuernas arriba.","Baja despacio hasta sentir el estiramiento en el pecho."],
+    t:"Con una inclinación suave trabajas el pecho superior; si subes mucho el banco, el hombro hace el trabajo.",
+    x:"Inclinar el banco demasiado o abrir los codos hasta quedar en forma de T." },
+  { n:"Aperturas con mancuernas", g:"Pecho", m:"Pectoral mayor", s:"Hombros (parte frontal)", e:"Mancuernas", l:"Intermedio",
+    p:["Acuéstate en el banco con una mancuerna en cada mano, brazos estirados sobre el pecho.","Flexiona un poco los codos y mantén ese ángulo todo el ejercicio.","Abre los brazos en arco hasta sentir el estiramiento del pecho.","Vuelve arriba como si abrazaras un árbol."],
+    t:"Usa un peso ligero: aquí importa el estiramiento, no la carga.",
+    x:"Estirar del todo los codos o bajar más de lo que el hombro tolera." },
+  { n:"Flexiones", g:"Pecho", m:"Pectoral mayor", s:"Tríceps, hombros, core", e:"Peso corporal", l:"Principiante",
+    p:["Apoya las manos un poco más anchas que los hombros y forma una línea recta de cabeza a talones.","Baja el pecho hacia el suelo con los codos a unos 45 grados del cuerpo.","Empuja el suelo hasta estirar los brazos."],
+    t:"Si es muy difícil, apoya las rodillas o las manos sobre un banco.",
+    x:"Dejar caer la cadera o adelantar la cabeza." },
+  { n:"Press de pecho en máquina", g:"Pecho", m:"Pectoral mayor", s:"Tríceps, hombros (parte frontal)", e:"Máquina", l:"Principiante",
+    p:["Ajusta el asiento para que las empuñaduras queden a la altura del pecho.","Apoya la espalda en el respaldo y agarra las empuñaduras.","Empuja hacia adelante hasta estirar los brazos sin bloquear los codos.","Vuelve despacio sin soltar la tensión."],
+    t:"Es una buena forma de aprender el movimiento antes de pasar a la barra.",
+    x:"Encoger los hombros hacia las orejas al empujar." },
+  { n:"Cruces en polea", g:"Pecho", m:"Pectoral mayor", s:"Hombros (parte frontal)", e:"Polea", l:"Intermedio",
+    p:["Coloca las poleas altas y toma una manija en cada mano.","Da un paso adelante con un pie y inclina un poco el torso.","Con los codos ligeramente flexionados, junta las manos frente al pecho.","Regresa despacio hasta sentir el estiramiento."],
+    t:"Aprieta el pecho un segundo cuando las manos se juntan.",
+    x:"Usar demasiado peso y mover el torso para ayudarte." },
+
+  { n:"Dominadas", g:"Espalda", m:"Dorsal ancho", s:"Bíceps, antebrazos", e:"Peso corporal", l:"Avanzado",
+    p:["Cuélgate de la barra con las manos un poco más anchas que los hombros.","Saca el pecho y junta los omóplatos hacia abajo y atrás.","Sube hasta que la barbilla pase la barra.","Baja controlando hasta estirar los brazos."],
+    t:"Si aún no puedes, empieza con la máquina de dominadas asistidas o con bandas elásticas.",
+    x:"Balancearte para tomar impulso." },
+  { n:"Jalón al pecho", g:"Espalda", m:"Dorsal ancho", s:"Bíceps", e:"Polea", l:"Principiante",
+    p:["Siéntate y fija los muslos bajo los soportes.","Agarra la barra ancha con las palmas hacia adelante.","Tira de la barra hasta la parte alta del pecho, llevando los codos hacia abajo.","Sube despacio estirando los brazos."],
+    t:"Piensa en llevar los codos al bolsillo, no en tirar con las manos.",
+    x:"Echar el cuerpo muy atrás o jalar la barra detrás de la nuca." },
+  { n:"Remo con barra", g:"Espalda", m:"Dorsal y espalda media", s:"Bíceps, zona lumbar", e:"Barra", l:"Intermedio",
+    p:["Con los pies al ancho de la cadera, inclina el torso hacia adelante con la espalda recta.","Agarra la barra con las manos al ancho de los hombros.","Lleva la barra hacia el abdomen juntando los omóplatos.","Baja con control sin redondear la espalda."],
+    t:"Mantén las rodillas ligeramente flexionadas y la mirada al suelo, un poco adelante.",
+    x:"Redondear la espalda baja o subir el torso para levantar la barra." },
+  { n:"Remo con mancuerna a una mano", g:"Espalda", m:"Dorsal ancho", s:"Bíceps, espalda media", e:"Mancuernas", l:"Principiante",
+    p:["Apoya una mano y la rodilla del mismo lado en un banco.","Toma la mancuerna con el otro brazo estirado hacia el suelo.","Lleva el codo hacia la cadera, como arrancando un cortacésped.","Baja despacio y repite; luego cambia de lado."],
+    t:"Mantén la espalda paralela al suelo y evita girar el torso.",
+    x:"Jalar con el brazo en lugar de con la espalda." },
+  { n:"Remo en polea baja", g:"Espalda", m:"Espalda media", s:"Dorsal, bíceps", e:"Polea", l:"Principiante",
+    p:["Siéntate con los pies en la plataforma y las rodillas ligeramente flexionadas.","Agarra el agarre con la espalda recta.","Tira hacia el abdomen juntando los omóplatos.","Regresa despacio sin encorvarte."],
+    t:"Para un momento con los omóplatos juntos antes de volver.",
+    x:"Balancear el torso hacia atrás para mover el peso." },
+  { n:"Peso muerto", g:"Espalda", m:"Cadena posterior (espalda baja, glúteos, isquiotibiales)", s:"Dorsales, trapecios, antebrazos", e:"Barra", l:"Avanzado",
+    p:["Párate con la barra sobre la mitad de los pies, al ancho de la cadera.","Baja la cadera, agarra la barra y deja la espalda recta.","Empuja el suelo con las piernas y sube la barra pegada al cuerpo.","Termina de pie con la cadera extendida y baja con control."],
+    t:"Aprende el movimiento con poco peso y, si puedes, pide a un entrenador que revise tu técnica.",
+    x:"Redondear la espalda o alejar la barra del cuerpo." },
+
+  { n:"Press militar con mancuernas", g:"Hombros", m:"Deltoides", s:"Tríceps, parte alta del pecho", e:"Mancuernas", l:"Intermedio",
+    p:["Siéntate con la espalda apoyada y las mancuernas a la altura de los hombros.","Empuja hacia arriba hasta estirar los brazos sin chocar las mancuernas.","Baja despacio hasta que los codos queden a unos 90 grados."],
+    t:"Aprieta el abdomen para no arquear la espalda.",
+    x:"Arquear mucho la zona lumbar al subir el peso." },
+  { n:"Elevaciones laterales", g:"Hombros", m:"Deltoides (parte media)", s:"Trapecio superior", e:"Mancuernas", l:"Principiante",
+    p:["De pie, sostén una mancuerna en cada mano a los lados del cuerpo.","Con los codos ligeramente flexionados, sube los brazos hacia los lados.","Detente a la altura de los hombros.","Baja despacio, sin dejar caer el peso."],
+    t:"Usa poco peso y sube como si vertieras agua de una jarra.",
+    x:"Balancear el cuerpo o subir los hombros hacia las orejas." },
+  { n:"Pájaros", g:"Hombros", m:"Deltoides (parte posterior)", s:"Espalda alta", e:"Mancuernas", l:"Principiante",
+    p:["Inclina el torso hacia adelante con la espalda recta y una mancuerna en cada mano.","Con los codos ligeramente flexionados, abre los brazos hacia los lados.","Aprieta la parte trasera del hombro arriba.","Baja con control."],
+    t:"Con poco peso se siente mejor el músculo que con mucho.",
+    x:"Usar impulso del torso." },
+  { n:"Face pull", g:"Hombros", m:"Deltoides posterior", s:"Espalda alta, manguito rotador", e:"Polea", l:"Principiante",
+    p:["Coloca la polea a la altura de la cara con una cuerda.","Agarra los extremos y da un paso atrás.","Tira hacia la cara abriendo los codos hacia los lados.","Vuelve despacio."],
+    t:"Excelente para la postura y la salud del hombro; usa poco peso.",
+    x:"Echar el cuerpo atrás para jalar más peso." },
+
+  { n:"Curl con barra", g:"Bíceps", m:"Bíceps", s:"Antebrazos", e:"Barra", l:"Principiante",
+    p:["De pie, agarra la barra con las palmas hacia arriba al ancho de los hombros.","Mantén los codos pegados al cuerpo.","Sube la barra hasta contraer el bíceps.","Baja despacio hasta estirar casi del todo."],
+    t:"Baja el peso en unos 2 o 3 segundos: la parte de bajada también cuenta.",
+    x:"Balancear la espalda para subir la barra." },
+  { n:"Curl martillo", g:"Bíceps", m:"Braquial y bíceps", s:"Antebrazos", e:"Mancuernas", l:"Principiante",
+    p:["De pie, sostén las mancuernas con las palmas mirándose entre sí.","Con los codos pegados al cuerpo, sube una mancuerna hacia el hombro.","Baja con control y repite con el otro brazo."],
+    t:"Mantén las muñecas rectas durante todo el movimiento.",
+    x:"Mover los codos hacia adelante al subir." },
+  { n:"Curl concentrado", g:"Bíceps", m:"Bíceps", s:"Antebrazos", e:"Mancuernas", l:"Principiante",
+    p:["Siéntate en un banco con las piernas abiertas.","Apoya el codo en la parte interna del muslo con la mancuerna colgando.","Sube la mancuerna hacia el hombro.","Baja despacio estirando casi del todo."],
+    t:"Ideal para sentir bien el bíceps con poco peso.",
+    x:"Despegar el codo del muslo para ayudarte." },
+
+  { n:"Fondos en banco", g:"Tríceps", m:"Tríceps", s:"Hombros, pecho", e:"Peso corporal", l:"Principiante",
+    p:["Apoya las manos en el borde de un banco, detrás de ti.","Estira las piernas o dobla las rodillas para hacerlo más fácil.","Baja el cuerpo flexionando los codos hacia atrás.","Empuja hasta estirar los brazos."],
+    t:"Mantén la espalda cerca del banco y los codos apuntando hacia atrás.",
+    x:"Bajar demasiado: si el hombro molesta, reduce el recorrido." },
+  { n:"Extensión de tríceps en polea", g:"Tríceps", m:"Tríceps", s:"", e:"Polea", l:"Principiante",
+    p:["Frente a la polea alta, agarra la barra o la cuerda.","Pega los codos a los costados.","Empuja hacia abajo hasta estirar los brazos.","Sube despacio hasta que los antebrazos queden casi paralelos al suelo."],
+    t:"Los codos deben quedar quietos: solo se mueven los antebrazos.",
+    x:"Inclinarse hacia adelante para empujar con el peso del cuerpo." },
+  { n:"Press francés", g:"Tríceps", m:"Tríceps", s:"Hombros", e:"Barra", l:"Intermedio",
+    p:["Acuéstate en el banco con la barra sobre el pecho, brazos estirados.","Flexiona solo los codos y baja la barra hacia la frente.","Estira los brazos para volver arriba."],
+    t:"Mantén los codos apuntando al techo, sin abrirlos.",
+    x:"Abrir los codos hacia los lados al bajar." },
+
+  { n:"Sentadilla con barra", g:"Piernas", m:"Cuádriceps y glúteos", s:"Isquiotibiales, core, zona lumbar", e:"Barra", l:"Intermedio",
+    p:["Coloca la barra sobre la parte alta de la espalda, no sobre el cuello.","Pies al ancho de los hombros o un poco más, con las puntas ligeramente hacia afuera.","Baja flexionando cadera y rodillas, con la espalda recta y el pecho arriba.","Empuja el suelo con todo el pie para subir."],
+    t:"Baja hasta donde tu movilidad te permita sin redondear la espalda baja.",
+    x:"Dejar que las rodillas se metan hacia adentro al subir." },
+  { n:"Prensa de piernas", g:"Piernas", m:"Cuádriceps", s:"Glúteos, isquiotibiales", e:"Máquina", l:"Principiante",
+    p:["Siéntate con la espalda y la cadera bien apoyadas.","Coloca los pies al ancho de los hombros en la plataforma.","Baja la plataforma flexionando las rodillas.","Empuja hasta estirar las piernas sin bloquear las rodillas de golpe."],
+    t:"No dejes que la cadera se despegue del asiento al bajar.",
+    x:"Bajar tanto que se levante la cadera." },
+  { n:"Zancadas", g:"Piernas", m:"Cuádriceps y glúteos", s:"Isquiotibiales", e:"Mancuernas", l:"Principiante",
+    p:["De pie, con una mancuerna en cada mano.","Da un paso largo hacia adelante.","Baja hasta que ambas rodillas queden cerca de 90 grados.","Empuja con el pie de adelante para volver y cambia de pierna."],
+    t:"Mantén el torso erguido y el paso suficientemente largo.",
+    x:"Dar pasos cortos que cargan todo el peso en la rodilla." },
+  { n:"Curl femoral tumbado", g:"Piernas", m:"Isquiotibiales", s:"Pantorrillas", e:"Máquina", l:"Principiante",
+    p:["Acuéstate boca abajo en la máquina con los tobillos bajo el rodillo.","Flexiona las rodillas llevando los talones hacia los glúteos.","Contrae un segundo arriba.","Baja despacio."],
+    t:"Mantén la cadera pegada al banco.",
+    x:"Levantar la cadera para mover más peso." },
+  { n:"Extensión de cuádriceps", g:"Piernas", m:"Cuádriceps", s:"", e:"Máquina", l:"Principiante",
+    p:["Siéntate con la espalda apoyada y los tobillos bajo el rodillo.","Estira las rodillas hasta casi extender las piernas.","Baja despacio sin dejar caer el peso."],
+    t:"Usa un peso moderado para cuidar las rodillas.",
+    x:"Lanzar las piernas con impulso." },
+  { n:"Elevación de talones", g:"Piernas", m:"Pantorrillas", s:"", e:"Máquina", l:"Principiante",
+    p:["Colócate con la punta de los pies en el borde de la plataforma.","Sube todo lo que puedas sobre las puntas.","Baja despacio hasta estirar la pantorrilla."],
+    t:"Haz el recorrido completo y para un segundo arriba.",
+    x:"Rebotar rápido sin recorrido completo." },
+
+  { n:"Hip thrust", g:"Glúteos", m:"Glúteo mayor", s:"Isquiotibiales, core", e:"Barra", l:"Intermedio",
+    p:["Siéntate en el suelo con la parte alta de la espalda apoyada en un banco.","Coloca la barra sobre la cadera, con una almohadilla.","Empuja con los talones y sube la cadera hasta que el cuerpo quede recto.","Aprieta los glúteos arriba y baja con control."],
+    t:"Mantén el mentón hacia el pecho y las costillas abajo para no arquear la espalda.",
+    x:"Arquear la zona lumbar al subir." },
+  { n:"Patada de glúteo en polea", g:"Glúteos", m:"Glúteo mayor", s:"Isquiotibiales", e:"Polea", l:"Principiante",
+    p:["Engancha el tobillo en la polea baja y apóyate en la máquina.","Lleva la pierna hacia atrás con la rodilla casi recta.","Aprieta el glúteo arriba.","Regresa despacio y cambia de pierna."],
+    t:"Mueve solo la pierna: el torso queda quieto.",
+    x:"Arquear la espalda para subir más la pierna." },
+
+  { n:"Plancha", g:"Core", m:"Abdomen profundo", s:"Hombros, glúteos", e:"Peso corporal", l:"Principiante",
+    p:["Apoya los antebrazos en el suelo con los codos bajo los hombros.","Estira las piernas y forma una línea recta de cabeza a talones.","Aprieta abdomen y glúteos.","Mantén la posición respirando con normalidad."],
+    t:"Empieza con 20 a 30 segundos y sube poco a poco.",
+    x:"Dejar caer la cadera o subirla demasiado." },
+  { n:"Plancha lateral", g:"Core", m:"Oblicuos", s:"Hombros, glúteo medio", e:"Peso corporal", l:"Principiante",
+    p:["Acuéstate de lado y apoya el antebrazo bajo el hombro.","Sube la cadera hasta alinear el cuerpo de la cabeza a los pies.","Mantén la posición y cambia de lado."],
+    t:"Si es difícil, apoya la rodilla de abajo.",
+    x:"Dejar que la cadera caiga hacia el suelo." },
+  { n:"Crunch abdominal", g:"Core", m:"Recto abdominal", s:"", e:"Peso corporal", l:"Principiante",
+    p:["Acuéstate boca arriba con las rodillas flexionadas.","Cruza los brazos sobre el pecho o pon las manos suaves tras la cabeza.","Sube el pecho hacia las rodillas contrayendo el abdomen.","Baja con control sin apoyar del todo la cabeza."],
+    t:"El movimiento es corto: sube solo los hombros, no todo el torso.",
+    x:"Jalar el cuello con las manos." },
+  { n:"Elevación de piernas colgado", g:"Core", m:"Abdomen inferior", s:"Flexores de cadera, antebrazos", e:"Peso corporal", l:"Avanzado",
+    p:["Cuélgate de una barra con los brazos estirados.","Sube las piernas juntas, con las rodillas flexionadas o rectas.","Llega hasta la altura de la cadera o más.","Baja despacio sin balancearte."],
+    t:"Empieza con las rodillas flexionadas hasta ganar fuerza.",
+    x:"Balancear el cuerpo para subir las piernas." },
+  { n:"Press de pecho con mancuernas", g:"Pecho", m:"Pectoral mayor", s:"Tríceps, hombros (parte frontal)", e:"Mancuernas", l:"Principiante",
+    p:["Acuéstate en un banco plano con una mancuerna en cada mano, a la altura del pecho.","Empuja hacia arriba hasta estirar los brazos, con las mancuernas sobre el pecho.","Baja despacio hasta que los codos queden un poco por debajo del nivel del banco.","Mantén los pies firmes en el suelo todo el tiempo."],
+    t:"Las mancuernas permiten un recorrido más amplio que la barra; usa un peso que controles al bajar.",
+    x:"Dejar que las mancuernas se abran demasiado y los codos queden en forma de T." },
+  { n:"Press inclinado con barra", g:"Pecho", m:"Pectoral superior", s:"Hombros (parte frontal), tríceps", e:"Barra", l:"Intermedio",
+    p:["Ajusta el banco a una inclinación suave y acuéstate con los ojos bajo la barra.","Agarra la barra un poco más ancho que los hombros y sácala del soporte.","Baja la barra con control hasta la parte alta del pecho.","Empuja hacia arriba hasta estirar los brazos."],
+    t:"Si usas mucho peso, pide a un compañero que te ayude a sacar y devolver la barra.",
+    x:"Inclinar el banco demasiado: se carga más el hombro que el pecho." },
+  { n:"Press de banca agarre cerrado", g:"Tríceps", m:"Tríceps", s:"Pecho, hombros (parte frontal)", e:"Barra", l:"Intermedio",
+    p:["Acuéstate en el banco plano y agarra la barra con las manos al ancho de los hombros.","Baja la barra hasta la parte baja del pecho con los codos cerca del cuerpo.","Empuja hacia arriba hasta estirar los brazos."],
+    t:"Con las manos al ancho de los hombros basta: más juntas pueden molestar las muñecas.",
+    x:"Juntar demasiado las manos o abrir los codos hacia los lados." },
+  { n:"Jalón al pecho agarre cerrado", g:"Espalda", m:"Dorsal ancho", s:"Bíceps", e:"Polea", l:"Principiante",
+    p:["Siéntate y fija los muslos bajo los soportes.","Agarra el agarre cerrado (triángulo o barra estrecha) con las palmas mirándose o hacia ti.","Tira hacia la parte alta del pecho llevando los codos hacia abajo y pegados al cuerpo.","Sube despacio estirando los brazos."],
+    t:"Saca el pecho al bajar y evita encoger los hombros.",
+    x:"Echar el torso muy atrás para jalar con el impulso del cuerpo." },
+  { n:"Dominadas supinas", g:"Espalda", m:"Dorsal ancho", s:"Bíceps, antebrazos", e:"Peso corporal", l:"Avanzado",
+    p:["Cuélgate de la barra con las palmas hacia ti, al ancho de los hombros.","Saca el pecho y junta los omóplatos hacia abajo y atrás.","Sube hasta que la barbilla pase la barra.","Baja controlando hasta estirar los brazos."],
+    t:"Esta variante trabaja más el bíceps que la dominada con las palmas hacia adelante.",
+    x:"Balancearse o bajar de golpe sin control." },
+  { n:"Press militar con barra", g:"Hombros", m:"Deltoides", s:"Tríceps, parte alta del pecho", e:"Barra", l:"Intermedio",
+    p:["De pie, con los pies al ancho de la cadera, sostén la barra a la altura de los hombros.","Aprieta el abdomen y los glúteos.","Empuja la barra hacia arriba, moviendo la cabeza un poco hacia atrás para dejarla pasar.","Cuando los brazos estén estirados, la barra queda sobre la cabeza; baja con control."],
+    t:"Aprieta abdomen y glúteos para que la espalda baja no se arquee.",
+    x:"Arquear la zona lumbar para empujar la barra." },
+  { n:"Curl con mancuernas alterno", g:"Bíceps", m:"Bíceps", s:"Antebrazos", e:"Mancuernas", l:"Principiante",
+    p:["De pie, sostén una mancuerna en cada mano con las palmas hacia adelante.","Sube una mancuerna hacia el hombro, con el codo pegado al cuerpo.","Baja con control y repite con el otro brazo."],
+    t:"Gira la muñeca hacia arriba mientras subes para contraer más el bíceps.",
+    x:"Balancear el torso para subir el peso." },
+  { n:"Curl en polea baja", g:"Bíceps", m:"Bíceps", s:"Antebrazos", e:"Polea", l:"Principiante",
+    p:["Frente a la polea baja, agarra la barra o la cuerda con las palmas hacia arriba.","Pega los codos al cuerpo.","Sube hasta contraer el bíceps.","Baja despacio sin soltar la tensión."],
+    t:"La polea mantiene la tensión durante todo el recorrido, incluso abajo.",
+    x:"Adelantar los codos al subir." },
+  { n:"Sentadilla goblet", g:"Piernas", m:"Cuádriceps y glúteos", s:"Core, espalda alta", e:"Mancuernas", l:"Principiante",
+    p:["Sostén una mancuerna con las dos manos pegada al pecho.","Pies al ancho de los hombros o un poco más, con las puntas ligeramente hacia afuera.","Baja flexionando cadera y rodillas, con el pecho arriba.","Empuja el suelo para subir."],
+    t:"Es una buena forma de aprender la sentadilla antes de usar barra.",
+    x:"Dejar que el pecho se caiga hacia adelante." },
+  { n:"Sentadilla frontal", g:"Piernas", m:"Cuádriceps", s:"Glúteos, core, espalda alta", e:"Barra", l:"Avanzado",
+    p:["Coloca la barra sobre la parte delantera de los hombros, con los codos altos.","Pies al ancho de los hombros, con las puntas ligeramente hacia afuera.","Baja con el torso erguido y las rodillas siguiendo la línea de los pies.","Empuja el suelo para subir."],
+    t:"Mantén los codos altos para que la barra no ruede hacia adelante.",
+    x:"Dejar caer los codos y el torso hacia adelante." },
+  { n:"Sentadilla en máquina Smith", g:"Piernas", m:"Cuádriceps y glúteos", s:"Isquiotibiales", e:"Máquina", l:"Principiante",
+    p:["Coloca la barra sobre la parte alta de la espalda y los pies un poco adelante de la barra.","Desbloquea la barra girando las muñecas.","Baja flexionando cadera y rodillas, con la espalda recta.","Empuja el suelo para subir y vuelve a bloquear la barra al terminar."],
+    t:"Como la barra va guiada, ajusta bien la posición de los pies para cuidar las rodillas.",
+    x:"Poner los pies muy atrás de la barra: se cargan las rodillas." },
+  { n:"Peso muerto rumano", g:"Piernas", m:"Isquiotibiales y glúteos", s:"Espalda baja", e:"Barra", l:"Intermedio",
+    p:["De pie, con la barra en las manos a la altura de los muslos.","Con las rodillas ligeramente flexionadas, lleva la cadera hacia atrás.","Baja la barra pegada a las piernas hasta sentir el estiramiento atrás del muslo.","Empuja la cadera hacia adelante para subir."],
+    t:"Mantén la espalda recta y la barra cerca del cuerpo todo el tiempo.",
+    x:"Redondear la espalda o doblar tanto las rodillas que se convierte en sentadilla." },
+  { n:"Sentadilla búlgara", g:"Piernas", m:"Cuádriceps y glúteos", s:"Isquiotibiales", e:"Mancuernas", l:"Avanzado",
+    p:["Apoya el empeine de un pie en un banco detrás de ti.","Con una mancuerna en cada mano, da un paso adelante con la otra pierna.","Baja hasta que la rodilla de adelante llegue cerca de 90 grados.","Empuja con el pie de adelante para subir; luego cambia de pierna."],
+    t:"Busca que la rodilla de adelante quede alineada con el pie y que el torso esté erguido.",
+    x:"Poner el pie de adelante demasiado cerca del banco." },
+  { n:"Puente de glúteos", g:"Glúteos", m:"Glúteo mayor", s:"Isquiotibiales, core", e:"Peso corporal", l:"Principiante",
+    p:["Acuéstate boca arriba con las rodillas flexionadas y los pies apoyados en el suelo.","Deja los brazos a los lados.","Empuja con los talones y sube la cadera hasta alinear hombros, cadera y rodillas.","Aprieta los glúteos arriba y baja despacio."],
+    t:"Una pausa de un segundo arriba, apretando los glúteos, aumenta el trabajo.",
+    x:"Arquear la espalda baja en lugar de subir con los glúteos." },
+  { n:"Elevación de piernas tumbado", g:"Core", m:"Abdomen inferior", s:"Flexores de cadera", e:"Peso corporal", l:"Principiante",
+    p:["Acuéstate boca arriba con las piernas estiradas y las manos a los lados o bajo los glúteos.","Pega la espalda baja al suelo apretando el abdomen.","Sube las piernas juntas hasta formar 90 grados con el cuerpo.","Baja despacio sin que los talones toquen el suelo."],
+    t:"Si la espalda baja se despega del suelo, flexiona un poco las rodillas.",
+    x:"Arquear la espalda baja al bajar las piernas." }
+];
+
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const $ = id => document.getElementById(id);
+const state = { q: "", g: "Todos", e: "Todos" };
+
+// Favoritos: se guardan en el navegador si está permitido; si no, duran mientras la página esté abierta
+const FAV_KEY = "gym-ejercicios-favoritos";
+let favs = new Set();
+try { favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]")); } catch (e) {}
+function toggleFav(n) {
+  if (favs.has(n)) favs.delete(n); else favs.add(n);
+  try { localStorage.setItem(FAV_KEY, JSON.stringify(Array.from(favs))); } catch (e) {}
 }
+function setStar(btn, n) {
+  const on = favs.has(n);
+  btn.textContent = on ? "★" : "☆";
+  btn.setAttribute("aria-pressed", String(on));
+  btn.setAttribute("aria-label", (on ? "Quitar de favoritos: " : "Agregar a favoritos: ") + n);
+  btn.classList.toggle("on", on);
+}
+function syncStars() {
+  document.querySelectorAll(".star").forEach(b => setStar(b, b.dataset.n));
+}
+
+function makeChips(container, labels, key, withDot) {
+  container.innerHTML = "";
+  ["Todos", ...labels].forEach(label => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.dataset.value = label;
+    if (withDot && GROUPS[label]) {
+      b.innerHTML = '<span class="dot" style="--c:' + GROUPS[label] + '"></span>';
+    } else if (label === "Favoritos") {
+      b.innerHTML = '<span aria-hidden="true" style="color:#E3B422">★</span>';
+    }
+    b.appendChild(document.createTextNode(label === "Todos" && key === "e" ? "Todo el equipo" : label));
+    b.addEventListener("click", () => { state[key] = label; refresh(); });
+    container.appendChild(b);
+  });
+}
+
+function filtered() {
+  const q = norm(state.q.trim());
+  return EJERCICIOS.filter(x => {
+    if (state.g === "Favoritos") { if (!favs.has(x.n)) return false; }
+    else if (state.g !== "Todos" && x.g !== state.g) return false;
+    if (state.e !== "Todos" && x.e !== state.e) return false;
+    if (!q) return true;
+    return norm([x.n, x.g, x.m, x.s, x.e].join(" ")).includes(q);
+  }).sort((a, b) => a.n.localeCompare(b.n, "es"));
+}
+
+function refresh() {
+  document.querySelectorAll("#chipsGroup .chip").forEach(c =>
+    c.setAttribute("aria-pressed", String(c.dataset.value === state.g)));
+  document.querySelectorAll("#chipsEquip .chip").forEach(c =>
+    c.setAttribute("aria-pressed", String(c.dataset.value === state.e)));
+
+  const items = filtered();
+  $("count").textContent = items.length + (items.length === 1 ? " ejercicio" : " ejercicios");
+  $("empty").hidden = items.length > 0;
+  $("emptyMsg").textContent = (state.g === "Favoritos" && favs.size === 0 && !state.q)
+    ? "Aún no tienes favoritos. Toca la estrella de un ejercicio para guardarlo."
+    : "No hay ejercicios con esos filtros.";
+
+  const list = $("list");
+  list.innerHTML = "";
+  items.forEach(x => {
+    const li = document.createElement("li");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "row";
+    b.innerHTML =
+      '<span class="plate" style="--c:' + GROUPS[x.g] + '"></span>' +
+      '<span><span class="row-name condensed" style="font-size:18px;display:block">' + x.n + '</span>' +
+      '<span class="row-sub">' + x.g + ' · ' + x.e + '</span></span>' +
+      '<span class="level">' + x.l + '</span>';
+    b.addEventListener("click", () => openSheet(x, b));
+    li.appendChild(b);
+    const st = document.createElement("button");
+    st.type = "button";
+    st.className = "star";
+    st.dataset.n = x.n;
+    setStar(st, x.n);
+    st.addEventListener("click", () => {
+      toggleFav(x.n);
+      syncStars();
+      if (state.g === "Favoritos") refresh();
+    });
+    li.appendChild(st);
+    list.appendChild(li);
+  });
+}
+
+// [patrón, accesorio (opcional), aproximado (1 = sí)]
+const ANIM_MAP = {
+  "Press de banca con barra": ["bench", "bar"],
+  "Press inclinado con mancuernas": ["incline", "db"],
+  "Aperturas con mancuernas": ["fly", "db", 1],
+  "Flexiones": ["pushup"],
+  "Press de pecho en máquina": ["bench", "grip", 1],
+  "Cruces en polea": ["cablefly"],
+  "Dominadas": ["pullup"],
+  "Jalón al pecho": ["pulldown"],
+  "Remo con barra": ["row", "bar"],
+  "Remo con mancuerna a una mano": ["row", "db", 1],
+  "Remo en polea baja": ["seatedrow"],
+  "Peso muerto": ["deadlift", "bar"],
+  "Press militar con mancuernas": ["ohp", "db"],
+  "Elevaciones laterales": ["lateral", "db"],
+  "Pájaros": ["lateral", "db", 1],
+  "Face pull": ["facepull"],
+  "Curl con barra": ["curl", "bar"],
+  "Curl martillo": ["curl", "db"],
+  "Curl concentrado": ["curl", "db", 1],
+  "Fondos en banco": ["dips"],
+  "Extensión de tríceps en polea": ["pushdown"],
+  "Press francés": ["skull", "bar"],
+  "Sentadilla con barra": ["squat", "bar"],
+  "Prensa de piernas": ["legpress"],
+  "Zancadas": ["lunge", "db"],
+  "Curl femoral tumbado": ["legcurl"],
+  "Extensión de cuádriceps": ["legext"],
+  "Elevación de talones": ["calf"],
+  "Hip thrust": ["hipthrust", "bar"],
+  "Patada de glúteo en polea": ["kickback"],
+  "Plancha": ["plank"],
+  "Plancha lateral": ["plank", "none", 1],
+  "Crunch abdominal": ["crunch"],
+  "Elevación de piernas colgado": ["legraise"],
+  "Press de pecho con mancuernas": ["bench", "db"],
+  "Press inclinado con barra": ["incline", "bar"],
+  "Press de banca agarre cerrado": ["bench", "bar"],
+  "Jalón al pecho agarre cerrado": ["pulldown"],
+  "Dominadas supinas": ["pullup"],
+  "Press militar con barra": ["ohp", "bar"],
+  "Curl con mancuernas alterno": ["curl", "db"],
+  "Curl en polea baja": ["curl", "grip", 1],
+  "Sentadilla goblet": ["squat", "db"],
+  "Sentadilla frontal": ["squat", "bar", 1],
+  "Sentadilla en máquina Smith": ["squat", "bar"],
+  "Peso muerto rumano": ["deadlift", "bar", 1],
+  "Sentadilla búlgara": ["lunge", "db", 1],
+  "Puente de glúteos": ["bridge"],
+  "Elevación de piernas tumbado": ["lyingleg"]
+};
+const ANIM_COLORS = { ink: "var(--ink)", hl: "var(--c)", iron: "var(--iron)", bench: "var(--bench)",
+                      line: "var(--line)", bg: "var(--surface)", cable: "var(--muted)" };
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let animRaf = null;
+
+function stopAnim() {
+  if (animRaf) cancelAnimationFrame(animRaf);
+  animRaf = null;
+}
+
+function startAnim(x) {
+  stopAnim();
+  const box = $("anim");
+  if (!box) return;
+  const m = ANIM_MAP[x.n];
+  if (!m) { box.hidden = true; $("animCap").hidden = true; return; }
+  const host = $("animSvg");
+  const draw = k => { host.innerHTML = ExAnim.render(m[0], k, ANIM_COLORS, m[1]); };
+  $("animCap").textContent = m[2]
+    ? "Dibujo aproximado: sigue los pasos de abajo para la postura exacta."
+    : (reduceMotion ? "Toca el dibujo para ver el inicio y el final del movimiento."
+                    : "Toca el dibujo para pausar o seguir.");
+
+  if (reduceMotion) {
+    let k = 0; draw(0);
+    box.onclick = () => { k = 1 - k; draw(k); };
+    return;
+  }
+  let paused = false, last = 0, el = 0;
+  box.onclick = () => { paused = !paused; };
+  const frame = now => {
+    if (!last) last = now;
+    if (!paused) el += now - last;
+    last = now;
+    draw(ExAnim.ease((el / 3400) % 1));
+    animRaf = requestAnimationFrame(frame);
+  };
+  animRaf = requestAnimationFrame(frame);
+}
+
+let lastFocus = null;
+function openSheet(x, trigger) {
+  lastFocus = trigger;
+  const c = GROUPS[x.g];
+  const sheet = $("sheet");
+  sheet.style.setProperty("--c", c);
+  sheet.innerHTML =
+    '<div class="sheet-head">' +
+      '<span class="plate big" style="--c:' + c + '"></span>' +
+      '<h2 id="sheetTitle" class="condensed">' + x.n + '</h2>' +
+      '<button class="close" id="closeBtn" aria-label="Cerrar">×</button>' +
+    '</div>' +
+    '<div class="tags">' +
+      '<span class="tag">' + x.g + '</span>' +
+      '<span class="tag">' + x.e + '</span>' +
+      '<span class="tag">' + x.l + '</span>' +
+      '<button type="button" class="tag fav-tag" id="favBtn"></button>' +
+    '</div>' +
+    '<div class="anim" id="anim" role="img" aria-label="Animación del ejercicio ' + x.n + '"><div id="animSvg"></div></div>' +
+    '<p class="anim-cap" id="animCap"></p>' +
+    '<h3 class="condensed">Músculos</h3>' +
+    '<p class="muscles"><strong>Principal:</strong> ' + x.m + '.' +
+      (x.s ? '<br><strong>También trabaja:</strong> ' + x.s + '.' : '') + '</p>' +
+    '<h3 class="condensed">Cómo se hace</h3>' +
+    '<ol class="steps">' + x.p.map(s => '<li>' + s + '</li>').join('') + '</ol>' +
+    '<h3 class="condensed">Consejo</h3>' +
+    '<p class="note">' + x.t + '</p>' +
+    '<h3 class="condensed">Error común</h3>' +
+    '<p class="note">' + x.x + '</p>';
+  sheet.scrollTop = 0;
+  sheet.classList.add("open");
+  sheet.setAttribute("aria-hidden", "false");
+  $("scrim").classList.add("open");
+  document.body.classList.add("locked");
+  $("closeBtn").addEventListener("click", closeSheet);
+  $("closeBtn").focus();
+  const fb = $("favBtn");
+  const updFav = () => {
+    const on = favs.has(x.n);
+    fb.textContent = on ? "★ En favoritos" : "☆ Agregar a favoritos";
+    fb.setAttribute("aria-pressed", String(on));
+  };
+  updFav();
+  fb.addEventListener("click", () => { toggleFav(x.n); updFav(); syncStars(); });
+  startAnim(x);
+}
+
+function closeSheet() {
+  stopAnim();
+  $("sheet").classList.remove("open");
+  $("sheet").setAttribute("aria-hidden", "true");
+  $("scrim").classList.remove("open");
+  document.body.classList.remove("locked");
+  if (state.g === "Favoritos") { refresh(); lastFocus = null; }
+  if (lastFocus) lastFocus.focus();
+}
+
+$("scrim").addEventListener("click", closeSheet);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+$("q").addEventListener("input", e => { state.q = e.target.value; refresh(); });
+$("reset").addEventListener("click", () => {
+  state.q = ""; state.g = "Todos"; state.e = "Todos";
+  $("q").value = "";
+  refresh();
+});
+
+makeChips($("chipsGroup"), ["Favoritos"].concat(Object.keys(GROUPS)), "g", true);
+makeChips($("chipsEquip"), EQUIPS, "e", false);
+refresh();
 </script>
-<footer>
-    DICCIONARIO FITNESS 3D © 2026
-</footer>
-
 </body>
 </html>
